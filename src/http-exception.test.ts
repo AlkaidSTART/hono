@@ -42,4 +42,17 @@ describe('HTTPException', () => {
     expect(res.status).toBe(400)
     expect(await res.text()).toBe('An exception')
   })
+
+  it('Should allow reusing an HTTPException created with res', async () => {
+    const exception = new HTTPException(429, {
+      res: new Response('Too Many Requests', { headers: { 'Retry-After': '60' } }),
+    })
+
+    for (let i = 0; i < 3; i++) {
+      const res = exception.getResponse()
+      expect(res.status).toBe(429)
+      expect(res.headers.get('Retry-After')).toBe('60')
+      expect(await res.text()).toBe('Too Many Requests')
+    }
+  })
 })
